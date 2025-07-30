@@ -18,5 +18,51 @@ tableextension 50120 "Sales Inv Line Agg Extension" extends "Sales Invoice Line 
             Caption = 'Discount Details';
             DataClassification = ToBeClassified;
         }
+        field(50103; "PO Line"; Text[50])
+        {
+            Caption = 'PO Line';
+            DataClassification = ToBeClassified;
+        }
+        field(50104; "UPC_Code"; Text[50])
+        {
+            Caption = 'Marketplace UPC Code';
+            DataClassification = ToBeClassified;
+        }
+        field(50105; "Amazon Item ID"; Text[50])
+        {
+            Caption = 'Amazon Item ID';
+            DataClassification = ToBeClassified;
+        }
+        field(50106; "StoreFront_LineAmount"; Decimal)
+        {
+            Caption = 'Storefront Line Amount';
+            DataClassification = ToBeClassified;
+        }
+        field(50108; "Customer Subscription No."; Text[50])
+        {
+            Caption = 'Customer Subscription No.';
+            DataClassification = CustomerContent;
+        }
+        field(50111; "Line Tax AmountN"; Decimal)
+        {
+            Caption = 'Line Tax Amount';
+            DataClassification = CustomerContent;
+        }
+        field(50112; "Gross Weight"; Decimal)
+        {
+            Caption = 'Gross Weight';
+            DecimalPlaces = 0 : 5;
+        }
+        field(50113; "Net Weight"; Decimal)
+        {
+            Caption = 'Net Weight';
+            DecimalPlaces = 0 : 5;
+        }
+        field(50114; "Item Type"; Enum "Item Type")
+        {
+            Caption = 'Item Type';
+            DataClassification = CustomerContent;
+            Editable = false;
+        }
     }
 }

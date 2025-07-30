@@ -2,7 +2,7 @@
   "id": "035d365d-35f3-4b8f-aa8e-b3b6f479640f",
   "name": "ALEN",
   "publisher": "HappiestMinds",
-  "version": "1.0.0.0",
+  "version": "1.0.0.1",
   "brief": "",
   "description": "",
   "privacyStatement": "",
@@ -10,6 +10,7 @@
   "help": "",
   "url": "",
   "logo": "",
+  
   "dependencies": 
   [
     {
@@ -23,6 +24,12 @@
       "name": "Shopify Connector",
   "publisher": "Microsoft",
   "version": "26.0.30643.33009"
+    },
+    {
+      "id": "3099ffc7-4cf7-4df6-9b96-7e4bc2bb587c",
+      "name": "Subscription Billing",
+      "publisher": "Microsoft",
+      "version": "26.2.34746.35601"
     }
   ],
   "screenshots": [],
@@ -30,13 +37,13 @@
   "application": "26.0.0.0",
   "idRanges": [
     {
-      "from": 50100,
+      "from": 50000,
       "to": 50149
     }
   ],
   "resourceExposurePolicy": {
     "allowDebugging": true,
-    "allowDownloadingSource": true,
+    "allowDownloadingSource": false,
     "includeSourceInSymbolFile": true
   },
   "runtime": "15.0",

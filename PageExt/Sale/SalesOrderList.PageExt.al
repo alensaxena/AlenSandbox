@@ -2,6 +2,10 @@ pageextension 50119 "Sales Order List Page Ext" extends "Sales Order List"
 {
     layout
     {
+        modify("Your Reference")
+        {
+            Visible = true;
+        }
         addlast(Control1)
         {
             field("Order Type Code"; Rec."Order Type Code")
@@ -10,11 +14,11 @@ pageextension 50119 "Sales Order List Page Ext" extends "Sales Order List"
                 Caption = 'Order Type Code';
                 TableRelation = "Order Type".Code;
             }
-            field("Shopify Variant Id"; Rec."Shopify Variant Id")
-            {
-                ApplicationArea = All;
-                Caption = 'Shopify Variant Id';
-            }
+            // field("Shopify Variant Id"; Rec."Shopify Variant Id")
+            // {
+            //     ApplicationArea = All;
+            //     Caption = 'Shopify Variant Id';
+            // }
             field("Sent to 3PL Date"; Rec."Sent to 3PL Date")
             {
                 ApplicationArea = All;
@@ -62,6 +66,16 @@ pageextension 50119 "Sales Order List Page Ext" extends "Sales Order List"
             {
                 ApplicationArea = All;
                 Caption = 'Store Front Payment Authcode';
+            }
+            field("Order Total Check"; Rec."Order Total Check")
+            {
+                ApplicationArea = All;
+                Caption = 'Order Total Check';
+            }
+            field("Order Total Variance"; Rec."Order Total Variance")
+            {
+                ApplicationArea = All;
+                Caption = 'Order Total Variance';
             }
         }
     }

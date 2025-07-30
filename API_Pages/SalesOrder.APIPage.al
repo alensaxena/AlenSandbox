@@ -1,17 +1,3 @@
-namespace Microsoft.API.V2;
-
-using Microsoft.Integration.Entity;
-using Microsoft.Sales.Document;
-using Microsoft.Foundation.Address;
-using Microsoft.Sales.Customer;
-using Microsoft.Finance.Currency;
-using Microsoft.Foundation.PaymentTerms;
-using Microsoft.Foundation.Shipping;
-using Microsoft.Integration.Graph;
-using Microsoft.Sales.History;
-using Microsoft.Sales.Posting;
-using Microsoft.Utilities;
-using System.Reflection;
 
 page 50109 "API - Sales Orders"
 {
@@ -59,7 +45,15 @@ page 50109 "API - Sales Orders"
                     Caption = 'External Document No.';
 
                     trigger OnValidate()
+                    var
+                        SalesHeader: Record "Sales Header";
                     begin
+                        if Rec."External Document No." = '' then
+                            Error(ExternalDocumentBlankErr);
+                        SalesHeader.Reset();
+                        SalesHeader.SetRange("External Document No.", Rec."External Document No.");
+                        if SalesHeader.FindFirst() then
+                            Error(ExternalDocumentAlreadyExistErr, SalesHeader."No.");
                         RegisterFieldSet(Rec.FieldNo("External Document No."))
                     end;
                 }
@@ -267,27 +261,57 @@ page 50109 "API - Sales Orders"
                 {
                     Caption = 'Bill-to Address Line 2';
                     //Editable = false;
+                    trigger OnValidate()
+                    begin
+                        RegisterFieldSet(Rec.FieldNo("Bill-to Address 2"));
+                    end;
                 }
                 field(billToCity; Rec."Bill-to City")
                 {
                     Caption = 'Bill-to City';
                     //Editable = false;
+                    trigger OnValidate()
+                    begin
+                        RegisterFieldSet(Rec.FieldNo("Bill-to City"));
+                    end;
                 }
                 field(billToCountry; Rec."Bill-to Country/Region Code")
                 {
                     Caption = 'Bill-to Country/Region Code';
                     //Editable = false;
+                    trigger OnValidate()
+                    begin
+                        RegisterFieldSet(Rec.FieldNo("Bill-to Country/Region Code"));
+                    end;
                 }
                 field(billToState; Rec."Bill-to County")
                 {
                     Caption = 'BillTo State';
                     //Editable = false;
+                    trigger OnValidate()
+                    begin
+                        RegisterFieldSet(Rec.FieldNo("Bill-to County"));
+                    end;
                 }
                 field(billToPostCode; Rec."Bill-to Post Code")
                 {
                     Caption = 'Bill-to Post Code';
                     //Editable = false;
+                    trigger OnValidate()
+                    begin
+                        RegisterFieldSet(Rec.FieldNo("Bill-to Post Code"));
+                    end;
                 }
+                field(billToPhoneNo; Rec."Bill-to Phone No.")
+                {
+                    Caption = 'Bill-to Phone No.';
+                    //Editable = false;
+                    trigger OnValidate()
+                    begin
+                        RegisterFieldSet(Rec.FieldNo("Bill-to Phone No."));
+                    end;
+                }
+
                 field(shipToAddressLine1; Rec."Ship-to Address")
                 {
                     Caption = 'Ship-to Address Line 1';
@@ -299,6 +323,7 @@ page 50109 "API - Sales Orders"
                         RegisterFieldSet(Rec.FieldNo("Ship-to Address"));
                     end;
                 }
+
                 field(shipToAddressLine2; Rec."Ship-to Address 2")
                 {
                     Caption = 'Ship-to Address Line 2';
@@ -476,6 +501,15 @@ page 50109 "API - Sales Orders"
                         RegisterFieldSet(Rec.FieldNo("Shipment Method Code"));
                     end;
                 }
+                field(shipmentDate; Rec."Shipment Date")
+                {
+                    Caption = 'Shipment Date';
+
+                    trigger OnValidate()
+                    begin
+                        RegisterFieldSet(Rec.FieldNo("Shipment Date"));
+                    end;
+                }
                 field(taxLiable; Rec."Tax Liable")
                 {
                     Caption = 'Tax Liable';
@@ -549,6 +583,336 @@ page 50109 "API - Sales Orders"
                         RegisterFieldSet(Rec.FieldNo("Requested Delivery Date"));
                     end;
                 }
+
+                field(orderTotalCheck; Rec."Order Total Check")
+                {
+                    Caption = 'Order Total Check';
+
+                    trigger OnValidate()
+                    begin
+                        RegisterFieldSet(Rec.FieldNo("Order Total Check"));
+                    end;
+                }
+                field(orderTotalVariance; Rec."Order Total Variance")
+                {
+                    Caption = 'Order Total Variance';
+
+                    trigger OnValidate()
+                    begin
+                        RegisterFieldSet(Rec.FieldNo("Order Total Variance"));
+                    end;
+                }
+                field("memo"; Rec."memo")
+                {
+                    ApplicationArea = All;
+                    Caption = 'Memo';
+                    trigger OnValidate()
+                    begin
+                        RegisterFieldSet(Rec.FieldNo("memo"));
+                    end;
+                }
+                field("Vendor_Number"; Rec."Vendor_Number")
+                {
+                    ApplicationArea = All;
+                    Caption = 'Vendor Number';
+                    trigger OnValidate()
+                    begin
+                        RegisterFieldSet(Rec.FieldNo("Vendor_Number"));
+                    end;
+                }
+                field("shippingAddress_attention"; Rec."shippingAddress_attention")
+                {
+                    ApplicationArea = All;
+                    Caption = 'Shipping Address Attention';
+                    trigger OnValidate()
+                    begin
+                        RegisterFieldSet(Rec.FieldNo("shippingAddress_attention"));
+                    end;
+                }
+                field("Store_number"; Rec."Store_number")
+                {
+                    ApplicationArea = All;
+                    Caption = 'Store Number';
+                    trigger OnValidate()
+                    begin
+                        RegisterFieldSet(Rec.FieldNo("Store_number"));
+                    end;
+                }
+                field("Dealer_Department_Number"; Rec."Dealer_Department_Number")
+                {
+                    ApplicationArea = All;
+                    Caption = 'Dealer Department Number';
+                    trigger OnValidate()
+                    begin
+                        RegisterFieldSet(Rec.FieldNo("Dealer_Department_Number"));
+                    end;
+                }
+                field("Dealer_Department_Description"; Rec."Dealer_Department_Description")
+                {
+                    ApplicationArea = All;
+                    Caption = 'Dealer Department Description';
+                    trigger OnValidate()
+                    begin
+                        RegisterFieldSet(Rec.FieldNo("Dealer_Department_Description"));
+                    end;
+                }
+                field("Standard_Carrier_Alpha_Code"; Rec."Standard_Carrier_Alpha_Code")
+                {
+                    ApplicationArea = All;
+                    Caption = 'Standard Carrier Alpha Code';
+                    trigger OnValidate()
+                    begin
+                        RegisterFieldSet(Rec.FieldNo("Standard_Carrier_Alpha_Code"));
+                    end;
+                }
+                field("FOB_Qualifier"; Rec."FOB_Qualifier")
+                {
+                    ApplicationArea = All;
+                    Caption = 'FOB Qualifier';
+                    trigger OnValidate()
+                    begin
+                        RegisterFieldSet(Rec.FieldNo("FOB_Qualifier"));
+                    end;
+                }
+                field("Carrier_Transportation_Method_Code"; Rec."Transportation_Method_Code")
+                {
+                    ApplicationArea = All;
+                    Caption = 'Carrier Transportation Method Code';
+                    trigger OnValidate()
+                    begin
+                        RegisterFieldSet(Rec.FieldNo("Transportation_Method_Code"));
+                    end;
+                }
+                field("Transaction_ID"; Rec."Transaction_ID")
+                {
+                    ApplicationArea = All;
+                    Caption = 'Transaction ID';
+                    trigger OnValidate()
+                    begin
+                        RegisterFieldSet(Rec.FieldNo("Transaction_ID"));
+                    end;
+                }
+                field("discountItem_intID"; Rec."discountItem_intID")
+                {
+                    ApplicationArea = All;
+                    Caption = 'Discount Item - intID';
+                    trigger OnValidate()
+                    begin
+                        RegisterFieldSet(Rec.FieldNo("discountItem_intID"));
+                    end;
+                }
+                field("Customer_Account_Number"; Rec."Customer_Account_Number")
+                {
+                    ApplicationArea = All;
+                    Caption = 'Customer Account Number';
+                    trigger OnValidate()
+                    begin
+                        RegisterFieldSet(Rec.FieldNo("Customer_Account_Number"));
+                    end;
+                }
+                field("Special_Instructions"; Rec."Special_Instructions")
+                {
+                    ApplicationArea = All;
+                    Caption = 'Special Instructions';
+                    trigger OnValidate()
+                    begin
+                        RegisterFieldSet(Rec.FieldNo("Special_Instructions"));
+                    end;
+                }
+                field("Customer_Order_Number"; Rec."Customer_Order_Number")
+                {
+                    ApplicationArea = All;
+                    Caption = 'Customer Order Number';
+                    trigger OnValidate()
+                    begin
+                        RegisterFieldSet(Rec.FieldNo("Customer_Order_Number"));
+                    end;
+                }
+                field("Release_No"; Rec."Release_No")
+                {
+                    ApplicationArea = All;
+                    Caption = 'Release No';
+                    trigger OnValidate()
+                    begin
+                        RegisterFieldSet(Rec.FieldNo("Release_No"));
+                    end;
+                }
+                field("Ship_To_Code_Qualifier"; Rec."Ship_To_Code_Qualifier")
+                {
+                    ApplicationArea = All;
+                    Caption = 'Ship To Code Qualifier';
+                    trigger OnValidate()
+                    begin
+                        RegisterFieldSet(Rec.FieldNo("Ship_To_Code_Qualifier"));
+                    end;
+                }
+                field("Requested_Ship_Date"; Rec."Requested_Ship_Date")
+                {
+                    ApplicationArea = All;
+                    Caption = 'Requested Ship Date';
+                    trigger OnValidate()
+                    begin
+                        RegisterFieldSet(Rec.FieldNo("Requested_Ship_Date"));
+                    end;
+                }
+                field("Current_Scheduled_Delivery"; Rec."Current_Scheduled_Delivery")
+                {
+                    ApplicationArea = All;
+                    Caption = 'Current Scheduled Delivery';
+                    trigger OnValidate()
+                    begin
+                        RegisterFieldSet(Rec.FieldNo("Current_Scheduled_Delivery"));
+                    end;
+                }
+                field("Requested_PickUp_Date"; Rec."Requested_PickUp_Date")
+                {
+                    ApplicationArea = All;
+                    Caption = 'Requested Pick Up Date';
+                    trigger OnValidate()
+                    begin
+                        RegisterFieldSet(Rec.FieldNo("Requested_PickUp_Date"));
+                    end;
+                }
+                field("Packaging_Type"; Rec."Packaging_Type")
+                {
+                    ApplicationArea = All;
+                    Caption = 'Packaging Type';
+                    trigger OnValidate()
+                    begin
+                        RegisterFieldSet(Rec.FieldNo("Packaging_Type"));
+                    end;
+                }
+                field("Total_Packages"; Rec."Total_Packages")
+                {
+                    ApplicationArea = All;
+                    Caption = 'Total Packages';
+                    trigger OnValidate()
+                    begin
+                        RegisterFieldSet(Rec.FieldNo("Total_Packages"));
+                    end;
+                }
+                field("PKG_PLT_Qty"; Rec."PKG_PLT_Qty")
+                {
+                    ApplicationArea = All;
+                    Caption = 'PKG PLT Qty';
+                    trigger OnValidate()
+                    begin
+                        RegisterFieldSet(Rec.FieldNo("PKG_PLT_Qty"));
+                    end;
+                }
+                field("Marketplace_Shipment_ID"; Rec."Marketplace_Shipment_ID")
+                {
+                    ApplicationArea = All;
+                    Caption = 'Marketplace Shipment ID';
+                    trigger OnValidate()
+                    begin
+                        RegisterFieldSet(Rec.FieldNo("Marketplace_Shipment_ID"));
+                    end;
+                }
+                field("824_Received"; Rec."824_Received")
+                {
+                    ApplicationArea = All;
+                    Caption = '824 Received';
+                    trigger OnValidate()
+                    begin
+                        RegisterFieldSet(Rec.FieldNo("824_Received"));
+                    end;
+                }
+                field("824_Notes"; Rec."824_Notes")
+                {
+                    ApplicationArea = All;
+                    Caption = '824 Notes';
+                    trigger OnValidate()
+                    begin
+                        RegisterFieldSet(Rec.FieldNo("824_Notes"));
+                    end;
+                }
+                field("Routing_Request_Sent"; Rec."Routing_Request_Sent")
+                {
+                    ApplicationArea = All;
+                    Caption = 'Routing Request Sent';
+                    trigger OnValidate()
+                    begin
+                        RegisterFieldSet(Rec.FieldNo("Routing_Request_Sent"));
+                    end;
+                }
+                field("Processed"; Rec."Processed")
+                {
+                    ApplicationArea = All;
+                    Caption = 'Processed';
+                    trigger OnValidate()
+                    begin
+                        RegisterFieldSet(Rec.FieldNo("Processed"));
+                    end;
+                }
+                field("Supplier_Contact_Name"; Rec."Supplier_Contact_Name")
+                {
+                    ApplicationArea = All;
+                    Caption = 'Supplier Contact Name';
+                    trigger OnValidate()
+                    begin
+                        RegisterFieldSet(Rec.FieldNo("Supplier_Contact_Name"));
+                    end;
+                }
+                field("Supplier_Contact_No"; Rec."Supplier_Contact_No")
+                {
+                    ApplicationArea = All;
+                    Caption = 'Supplier Contact No.';
+                    trigger OnValidate()
+                    begin
+                        RegisterFieldSet(Rec.FieldNo("Supplier_Contact_No"));
+                    end;
+                }
+                field("Supplier_Contact_Email"; Rec."Supplier_Contact_Email")
+                {
+                    ApplicationArea = All;
+                    Caption = 'Supplier Contact Email';
+                    trigger OnValidate()
+                    begin
+                        RegisterFieldSet(Rec.FieldNo("Supplier_Contact_Email"));
+                    end;
+                }
+                field(shipFrom; Rec."Ship From")
+                {
+                    Caption = 'Ship From';
+                    trigger OnValidate()
+                    begin
+                        RegisterFieldSet(Rec.FieldNo("Ship From"));
+                    end;
+                }
+                field(thirdPartyBillingAccount; Rec."3rd Party Billing Account")
+                {
+                    Caption = '3rd Party Billing Account';
+                    trigger OnValidate()
+                    begin
+                        RegisterFieldSet(Rec.FieldNo("3rd Party Billing Account"));
+                    end;
+                }
+                field(thirdPartyZip; Rec."3rd Party Zip")
+                {
+                    Caption = '3rd Party Zip';
+                    trigger OnValidate()
+                    begin
+                        RegisterFieldSet(Rec.FieldNo("3rd Party Zip"));
+                    end;
+                }
+                field(thirdPartyCarrier; Rec."3rd Party Carrier")
+                {
+                    Caption = '3rd Party Carrier';
+                    trigger OnValidate()
+                    begin
+                        RegisterFieldSet(Rec.FieldNo("3rd Party Carrier"));
+                    end;
+                }
+
+                field(isShipResidential; Rec.isShipresidential)
+                {
+                    Caption = 'Is Ship Residential';
+                    trigger OnValidate()
+                    begin
+                        RegisterFieldSet(Rec.FieldNo(isShipresidential));
+                    end;
+                }
                 part(dimensionSetLines; "APIV2 - Dimension Set Lines")
                 {
                     Caption = 'Dimension Set Lines';
@@ -584,16 +948,24 @@ page 50109 "API - Sales Orders"
                     Caption = 'Total Amount Excluding Tax';
                     Editable = false;
                 }
-                field(totalTaxAmount; Rec."Total Tax Amount")
+                field(orderTotalTax; Rec."Order Total Tax")
                 {
-                    Caption = 'Total Tax Amount';
-                    Editable = false;
-
+                    Caption = 'Order Total Tax';
                     trigger OnValidate()
                     begin
-                        RegisterFieldSet(Rec.FieldNo("Total Tax Amount"));
+                        RegisterFieldSet(Rec.FieldNo("Order Total Tax"));
                     end;
                 }
+                // field(totalTaxAmount; Rec."Total Tax Amount")
+                // {
+                //     Caption = 'Total Tax Amount';
+                //     Editable = false;
+
+                //     trigger OnValidate()
+                //     begin
+                //         RegisterFieldSet(Rec.FieldNo("Total Tax Amount"));
+                //     end;
+                // }
                 field(totalAmountIncludingTax; Rec."Amount Including VAT")
                 {
                     Caption = 'Total Amount Including Tax';
@@ -655,6 +1027,14 @@ page 50109 "API - Sales Orders"
                         RegisterFieldSet(Rec.FieldNo("Location Code"));
                     end;
                 }
+                field(orderDiscountDetails; Rec."Order Discount Details")
+                {
+                    Caption = 'Order Discount Details';
+                    trigger OnValidate()
+                    begin
+                        RegisterFieldSet(Rec.FieldNo("Order Discount Details"));
+                    end;
+                }
                 field(orderType; Rec."Order Type Code")
                 {
                     Caption = 'Order Type';
@@ -664,15 +1044,15 @@ page 50109 "API - Sales Orders"
                         RegisterFieldSet(Rec.FieldNo("Order Type Code"));
                     end;
                 }
-                field(shopifyVariant; Rec."Shopify Variant Id")
-                {
-                    Caption = 'Shopify Variant Id';
+                // field(shopifyVariant; Rec."Shopify Variant Id")
+                // {
+                //     Caption = 'Shopify Variant Id';
 
-                    trigger OnValidate()
-                    begin
-                        RegisterFieldSet(Rec.FieldNo("Shopify Variant Id"));
-                    end;
-                }
+                //     trigger OnValidate()
+                //     begin
+                //         RegisterFieldSet(Rec.FieldNo("Shopify Variant Id"));
+                //     end;
+                // }
                 field(sentTo3PLDate; Rec."Sent to 3PL Date")
                 {
                     Caption = 'Sent to 3PL Date';
@@ -707,6 +1087,14 @@ page 50109 "API - Sales Orders"
                     trigger OnValidate()
                     begin
                         RegisterFieldSet(Rec.FieldNo("Order Source"));
+                    end;
+                }
+                field(storeFrontName; Rec."Storefront Name")
+                {
+                    Caption = 'Storefront Name';
+                    trigger OnValidate()
+                    begin
+                        RegisterFieldSet(Rec.FieldNo("Storefront Name"));
                     end;
                 }
                 field(storeFrontPaymentStatus; Rec."Store Front Payment Status")
@@ -770,6 +1158,7 @@ page 50109 "API - Sales Orders"
 
     }
 
+
     trigger OnAfterGetRecord()
     begin
         SetCalculatedFields();
@@ -787,9 +1176,27 @@ page 50109 "API - Sales Orders"
     trigger OnInsertRecord(BelowxRec: Boolean): Boolean
     var
         SalesHeader: Record "Sales Header";
+        SalesHeader2: Record "Sales Header";
         custombillto: Record "Custom Bill To Address";
+        LocCode: Code[10];
+        yourReference: Text[35];
+        taxareaCode: Code[20];
+        paymentMethodCode: Code[10];
+        shippingagentCode: Code[10];
+        shippingAgentServiceCode: Code[10];
+        taxliable: Boolean;
+        orderTotalTax: Decimal;
+        shipDate: Date;
     begin
-
+        LocCode := Rec."Location Code";
+        yourReference := Rec."Your Reference";
+        taxareaCode := Rec."Tax Area Code";
+        paymentMethodCode := Rec."Payment Method Code";
+        shippingagentCode := Rec."Shipping Agent Code";
+        shippingAgentServiceCode := Rec."Shipping Agent Service Code";
+        taxliable := Rec."Tax Liable";
+        orderTotalTax := Rec."Order Total Tax";
+        shipDate := Rec."Shipment Date";
         if Rec.BillToOptions = Rec.BillToOptions::"Custom Address" then begin
             custombillto.DeleteAll();
             custombillto.Init();
@@ -831,10 +1238,42 @@ page 50109 "API - Sales Orders"
             SalesHeader."Bill-to Country/Region Code" := custombillto.billtoCountryRegionCode;
             SalesHeader."Bill-to City" := custombillto.billtoCity;
             SalesHeader."Bill-to County" := custombillto.billtoCounty;
+            SalesHeader."Location Code" := LocCode;
+            SalesHeader."Your Reference" := yourReference;
+            SalesHeader."Tax Area Code" := taxareaCode;
+            SalesHeader."Payment Method Code" := paymentMethodCode;
+            SalesHeader."Shipping Agent Code" := shippingagentCode;
+            SalesHeader."Shipping Agent Service Code" := shippingAgentServiceCode;
+            SalesHeader."Tax Liable" := taxliable;
+            SalesHeader."Order Total Tax" := orderTotalTax;
+            SalesHeader."Shipment Date" := shipDate;
             SalesHeader.modify;
 
         end;
+        SalesHeader2.Reset();
+        if SalesHeader2.Get(SalesHeader2."Document Type"::Order, Rec."No.") then begin
+            SalesHeader2."Location Code" := LocCode;
+            SalesHeader2."Your Reference" := yourReference;
+            SalesHeader2."Tax Area Code" := taxareaCode;
+            SalesHeader2."Payment Method Code" := paymentMethodCode;
+            SalesHeader2."Shipping Agent Code" := shippingagentCode;
+            SalesHeader2."Shipping Agent Service Code" := shippingAgentServiceCode;
+            SalesHeader2."Tax Liable" := taxliable;
+            SalesHeader2."Order Total Tax" := orderTotalTax;
+            SalesHeader2."Shipment Date" := shipDate;
+            SalesHeader2.Modify(false);
+        end;
         custombillto.DeleteAll();
+        Rec."Location Code" := LocCode;
+        Rec."Your Reference" := yourReference;
+        Rec."Tax Area Code" := taxareaCode;
+        Rec."Payment Method Code" := paymentMethodCode;
+        Rec."Shipping Agent Code" := shippingagentCode;
+        Rec."Shipping Agent Service Code" := shippingAgentServiceCode;
+        Rec."Tax Liable" := taxliable;
+        Rec."Order Total Tax" := orderTotalTax;
+        Rec."Shipment Date" := shipDate;
+        Rec.Modify();
         exit(false);
     end;
 
@@ -911,6 +1350,8 @@ page 50109 "API - Sales Orders"
         CurrencyIdDoesNotMatchACurrencyErr: Label 'The "currencyId" does not match to a Currency.', Comment = 'currencyId is a field name and should not be translated.';
         CurrencyCodeDoesNotMatchACurrencyErr: Label 'The "currencyCode" does not match to a Currency.', Comment = 'currencyCode is a field name and should not be translated.';
         PaymentTermsIdDoesNotMatchAPaymentTermsErr: Label 'The "paymentTermsId" does not match to a Payment Terms.', Comment = 'paymentTermsId is a field name and should not be translated.';
+        ExternalDocumentBlankErr: Label '"externalDocumentNumber" cannot be empty. Shopify or Marketplace Order should be filled here.', Comment = 'externalDocumentNumber is a field name and should not be translated.';
+        ExternalDocumentAlreadyExistErr: Label '"externalDocumentNumber" already exist in BC with Sales Order No. %1 .', Comment = 'externalDocumentNumber is a field name and should not be translated.';
         ShipmentMethodIdDoesNotMatchAShipmentMethodErr: Label 'The "shipmentMethodId" does not match to a Shipment Method.', Comment = 'shipmentMethodId is a field name and should not be translated.';
         CannotFindOrderErr: Label 'The order cannot be found.';
         CannotEnablePricesIncludeTaxErr: Label 'The "pricesIncludeTax" cannot be set to true if VAT Calculation Type is Sales Tax.', Comment = 'pricesIncludeTax is a field name and should not be translated.';
@@ -1084,22 +1525,26 @@ page 50109 "API - Sales Orders"
         if Released then
             SetActionResponse(ActionContext, SalesHeader.SystemId, Page::"API - Sales Orders", WebServiceActionResultCode::Updated);
     end;
+
+    [ServiceEnabled]
+    [Scope('Cloud')]
+    procedure createWarehouseShipment(var ActionContext: WebServiceActionContext)
+    var
+        WarehouseRequest: Record "Warehouse Request";
+        SalesHeader: Record "Sales Header";
+        ShipmentCreated: Boolean;
+        GetSourceDocOB: codeunit "Get Source Doc. Outbound";
+
+    begin
+        GetOrder(SalesHeader);
+        SalesHeader.Get(SalesHeader."Document Type"::Order, Rec."No.");
+        if not SalesHeader.IsApprovedForPosting() then
+            ShipmentCreated := false;
+
+        GetSourceDocOB.FindWarehouseRequestForSalesOrder(WarehouseRequest, SalesHeader);
+        ShipmentCreated := GetSourceDocOB.CreateWhseShipmentHeaderFromWhseRequest(WarehouseRequest);
+        if ShipmentCreated then
+            SetActionResponse(ActionContext, SalesHeader.SystemId, Page::"API - Sales Orders", WebServiceActionResultCode::Updated);
+
+    end;
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-

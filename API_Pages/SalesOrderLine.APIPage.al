@@ -1,12 +1,3 @@
-namespace Microsoft.API.V2;
-
-using Microsoft.Integration.Entity;
-using Microsoft.Finance.GeneralLedger.Account;
-using Microsoft.Finance.GeneralLedger.Setup;
-using Microsoft.Integration.Graph;
-using Microsoft.Sales.Document;
-using Microsoft.Inventory.Item;
-using System.Reflection;
 
 page 50114 "API - Sales Order Lines"
 {
@@ -209,10 +200,27 @@ page 50114 "API - Sales Order Lines"
                         RegisterFieldSet(Rec.FieldNo("Line Discount %"));
                     end;
                 }
+                field(itemType; Rec."Item Type")
+                {
+                    Caption = 'Item Type';
+                    trigger OnValidate()
+                    begin
+                        RegisterFieldSet(Rec.FieldNo("Item Type"));
+                    end;
+                }
                 field(discountAppliedBeforeTax; Rec."Discount Applied Before Tax")
                 {
                     Caption = 'Discount Applied Before Tax';
                     Editable = false;
+                }
+                field(StoreFront_LineAmount; Rec.StoreFront_LineAmount)
+                {
+                    Caption = 'Store Front Line Amount';
+
+                    trigger OnValidate()
+                    begin
+                        RegisterFieldSet(Rec.FieldNo(StoreFront_LineAmount));
+                    end;
                 }
                 field(amountExcludingTax; Rec."Line Amount Excluding Tax")
                 {
@@ -239,6 +247,16 @@ page 50114 "API - Sales Order Lines"
                             Rec.Validate("Tax Group Code", COPYSTR(Rec."Tax Code", 1, 20));
                             RegisterFieldSet(Rec.FieldNo("Tax Group Code"));
                         end;
+                    end;
+                }
+
+                field(lineTaxAmount; Rec."Line Tax AmountN")
+                {
+                    Caption = 'Line Tax Amount';
+
+                    trigger OnValidate()
+                    begin
+                        RegisterFieldSet(Rec.FieldNo("Line Tax AmountN"));
                     end;
                 }
                 field(taxPercent; Rec."VAT %")
@@ -326,6 +344,14 @@ page 50114 "API - Sales Order Lines"
                         RegisterFieldSet(Rec.FieldNo("Qty. to Ship"));
                     end;
                 }
+                // field(grossWeight; Rec."Gross Weight")
+                // {
+                //     Caption = 'Gross Weight';
+                // }
+                field(netWeight; Rec."Net Weight")
+                {
+                    Caption = 'Net Weight';
+                }
                 field(itemVariantId; Rec."Variant Id")
                 {
                     Caption = 'Item Variant Id';
@@ -342,6 +368,15 @@ page 50114 "API - Sales Order Lines"
                     trigger OnValidate()
                     begin
                         RegisterFieldSet(Rec.FieldNo("Location Code"));
+                    end;
+                }
+                field(customerSubscription; Rec."Customer Subscription No.")
+                {
+                    Caption = 'Customer Subscription No.';
+
+                    trigger OnValidate()
+                    begin
+                        RegisterFieldSet(Rec.FieldNo("Customer Subscription No."));
                     end;
                 }
                 field(shopifyVariantId; Rec."Shopify Variant Id")
@@ -369,6 +404,33 @@ page 50114 "API - Sales Order Lines"
                     trigger OnValidate()
                     begin
                         RegisterFieldSet(Rec.FieldNo("Discount Details"));
+                    end;
+                }
+                field(amamzonItemId; Rec."Amazon Item ID")
+                {
+                    Caption = 'Amazon Item ID';
+
+                    trigger OnValidate()
+                    begin
+                        RegisterFieldSet(Rec.FieldNo("Amazon Item ID"));
+                    end;
+                }
+                field(upcCode; Rec.UPC_Code)
+                {
+                    Caption = 'Marketplace UPC Code';
+
+                    trigger OnValidate()
+                    begin
+                        RegisterFieldSet(Rec.FieldNo("UPC_Code"));
+                    end;
+                }
+                field(poLine; Rec."PO Line")
+                {
+                    Caption = 'PO Line';
+
+                    trigger OnValidate()
+                    begin
+                        RegisterFieldSet(Rec.FieldNo("PO Line"));
                     end;
                 }
                 part(dimensionSetLines; "APIV2 - Dimension Set Lines")
@@ -409,19 +471,36 @@ page 50114 "API - Sales Order Lines"
         DocumentIdFilter: Text;
         IdFilter: Text;
         FilterView: Text;
+        SalesOrderEntityBuffer: Record "Sales Order Entity Buffer";
+        salesLine: Record "Sales Line";
+        salesInvoiceLineAggregate: Record "Sales Invoice Line Aggregate";
     begin
         if not LinesLoaded then begin
             FilterView := Rec.GetView();
             IdFilter := Rec.GetFilter(SystemId);
             DocumentIdFilter := Rec.GetFilter("Document Id");
-            if (IdFilter = '') and (DocumentIdFilter = '') then
-                Error(IDOrDocumentIdShouldBeSpecifiedForLinesErr);
+            //Error(IdFilter + ' , ' + DocumentIdFilter);
+
             if IdFilter <> '' then begin
                 Evaluate(SysId, IdFilter);
                 DocumentIdFilter := GraphMgtSalesInvLines.GetSalesOrderDocumentIdFilterFromSystemId(SysId);
             end else
                 DocumentIdFilter := Rec.GetFilter("Document Id");
             GraphMgtSalesOrderBuffer.LoadLines(Rec, DocumentIdFilter);
+            if Rec.FindSet() then
+                repeat
+                    SalesOrderEntityBuffer.SetFilter(Id, DocumentIdFilter);
+                    if SalesOrderEntityBuffer.FindFirst() then
+                        salesLine.reset();
+                    salesLine.SetRange("Document Type", SalesLine."Document Type"::Order);
+                    salesLine.SetRange("Document No.", SalesOrderEntityBuffer."No.");
+                    salesLine.SetRange("Line No.", Rec."Line No.");
+                    if salesLine.FindFirst() then begin
+                        //Rec."Gross Weight" := salesLine."Gross Weight" * salesLine.Quantity;
+                        Rec."Net Weight" := salesLine."Net Weight" * salesLine.Quantity;
+                        Rec.Modify();
+                    end;
+                until Rec.Next() = 0;
             Rec.SetView(FilterView);
             if not Rec.FindFirst() then
                 exit(false);
